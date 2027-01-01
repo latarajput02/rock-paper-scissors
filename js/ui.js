@@ -98,6 +98,7 @@ const lobbyInviteUrlEl = document.getElementById("lobby-invite-url");
 const copyCodeBtn = document.getElementById("copy-code-btn");
 const copyLinkBtn = document.getElementById("copy-link-btn");
 const shareLinkBtn = document.getElementById("share-link-btn");
+const localHostTipEl = document.getElementById("local-host-tip");
 const onlineTargetSelect = document.getElementById("online-target-select");
 const lobbyRoleBadgeEl = document.getElementById("lobby-role-badge");
 const onlineSlotsEl = document.getElementById("online-slots");
@@ -269,6 +270,8 @@ const net = new OnlineManager({
   onError: (msg) => {
     onlineStatusEl.textContent = "";
     onlineErrorEl.textContent = msg;
+    createRoomBtn.disabled = false;
+    joinRoomBtn.disabled = false;
   },
 
   onDisconnect: (msg) => {
@@ -418,6 +421,7 @@ createRoomBtn.addEventListener("click", () => {
     return;
   }
   onlineStatusEl.textContent = "Creating room...";
+  createRoomBtn.disabled = true;
   net.createRoom(onlineNameInput.value.trim() || "Host");
 });
 
@@ -433,6 +437,7 @@ joinRoomBtn.addEventListener("click", () => {
     return;
   }
   onlineStatusEl.textContent = `Connecting to room ${code}...`;
+  joinRoomBtn.disabled = true;
   net.joinRoom(code, onlineNameInput.value.trim() || "Friend");
 });
 
@@ -443,6 +448,8 @@ onlineTargetSelect.addEventListener("change", () => {
 });
 
 function showActiveRoomLobby(roomCode, isHost) {
+  createRoomBtn.disabled = false;
+  joinRoomBtn.disabled = false;
   onlineEntryEl.classList.add("hidden");
   onlineRoomLobbyEl.classList.remove("hidden");
   lobbyRoomCodeEl.textContent = roomCode;
@@ -451,6 +458,20 @@ function showActiveRoomLobby(roomCode, isHost) {
   onlineTargetSelect.disabled = !isHost;
   startOnlineBtn.classList.toggle("hidden", !isHost);
   guestWaitingMsg.classList.toggle("hidden", isHost);
+
+  const isLocalFileOrHost =
+    window.location.protocol === "file:" ||
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1";
+  if (localHostTipEl) {
+    if (isLocalFileOrHost && isHost) {
+      localHostTipEl.textContent =
+        "💡 Local mode: Open the Invite Link in another tab on this PC to test, or deploy this folder (e.g. Vercel / GitHub Pages) to invite friends on other devices.";
+      localHostTipEl.classList.remove("hidden");
+    } else {
+      localHostTipEl.classList.add("hidden");
+    }
+  }
 }
 
 function renderOnlineSlots() {
@@ -539,6 +560,14 @@ function renderOnlineSlots() {
       }
     });
   });
+
+  const readyCount = onlineSlots.filter((s) => s.mode === "host" || s.mode === "guest" || s.mode === "bot").length;
+  if (isHost) {
+    startOnlineBtn.textContent =
+      readyCount < 2
+        ? "Start Online Match (Need 1 more friend or AI Bot)"
+        : `Start Online Match (${readyCount} Players Ready)`;
+  }
 }
 
 startOnlineBtn.addEventListener("click", () => {

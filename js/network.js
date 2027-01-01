@@ -65,7 +65,15 @@ class OnlineManager {
     const peer = new window.Peer(`${ROOM_PREFIX}${code}`, { debug: 1 });
     this.peer = peer;
 
+    const createTimeout = setTimeout(() => {
+      if (!this.myPeerId) {
+        this.cb.onError?.("Room creation timed out. Check your internet connection and try again.");
+        this.destroy();
+      }
+    }, 10000);
+
     peer.on("open", (id) => {
+      clearTimeout(createTimeout);
       this.myPeerId = id;
       this.cb.onRoomCreated?.({ roomCode: code, peerId: id, hostName });
     });

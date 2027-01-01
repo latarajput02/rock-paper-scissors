@@ -417,6 +417,13 @@ body {
   border-color: var(--accent);
 }
 
+.local-host-tip {
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  color: #fde047;
+  line-height: 1.35;
+}
+
 .lobby-roster-header {
   display: flex;
   justify-content: space-between;
