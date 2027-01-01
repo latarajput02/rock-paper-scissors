@@ -3,11 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RPS Arena — Rock Paper Scissors with Friends</title>
+  <title>RPS Arena — Rock Paper Scissors</title>
   <link rel="stylesheet" href="style.css" />
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <script src="js/engine.js" defer></script>
-  <script src="js/network.js" defer></script>
   <script src="js/ui.js" defer></script>
 </head>
 <body>
@@ -16,19 +14,9 @@
     <header class="lobby-header">
       <div class="brand-badge">✊ ✋ ✌️ RPS ARENA</div>
       <h1>Rock Paper Scissors</h1>
-      <p class="subtitle">Choose 2–4 players, customize colors &amp; AI, or invite friends online</p>
+      <p class="subtitle">Choose 2–4 players, customize colors &amp; AI, and battle!</p>
     </header>
 
-    <div class="mode-tabs" role="tablist" aria-label="Game Mode">
-      <button type="button" class="mode-tab active" data-mode="local" role="tab" aria-selected="true">
-        🏠 Local / vs AI
-      </button>
-      <button type="button" class="mode-tab" data-mode="online" role="tab" aria-selected="false">
-        🌐 Invite Friends Online
-      </button>
-    </div>
-
-    <!-- LOCAL / VS AI PANEL -->
     <section id="local-panel" class="setup-panel">
       <div class="setup-controls-row">
         <div class="preset-group">
@@ -59,79 +47,6 @@
         Start Match
       </button>
     </section>
-
-    <!-- ONLINE / INVITE FRIENDS PANEL -->
-    <section id="online-panel" class="setup-panel hidden">
-      <div id="online-entry" class="online-entry">
-        <div class="field-group">
-          <label for="online-name-input">Your Name</label>
-          <input id="online-name-input" type="text" maxlength="16" placeholder="Enter your nickname" value="Player 1" />
-        </div>
-
-        <div class="online-actions-grid">
-          <div class="online-card">
-            <h3>Create a Room</h3>
-            <p>Host a private RPS match and share the invite link with up to 3 friends.</p>
-            <button type="button" id="create-room-btn" class="primary-btn">Create Room</button>
-          </div>
-
-          <div class="online-card">
-            <h3>Join a Room</h3>
-            <p>Have a room code from a friend? Enter it below to join.</p>
-            <div class="join-row">
-              <input id="join-code-input" type="text" maxlength="8" placeholder="ROOM CODE" />
-              <button type="button" id="join-room-btn" class="secondary-btn">Join</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ACTIVE ONLINE ROOM LOBBY -->
-      <div id="online-room-lobby" class="online-room-lobby hidden">
-        <div class="invite-banner">
-          <div class="invite-code-block">
-            <span class="invite-label">Room Code</span>
-            <div class="code-row">
-              <strong id="lobby-room-code" class="room-code-text">------</strong>
-              <button type="button" id="copy-code-btn" class="icon-pill-btn">📋 Copy</button>
-            </div>
-          </div>
-          <div class="invite-link-block">
-            <span class="invite-label">Invite Friends Link</span>
-            <div class="link-row">
-              <input id="lobby-invite-url" type="text" readonly />
-              <button type="button" id="copy-link-btn" class="icon-pill-btn">🔗 Copy Link</button>
-              <button type="button" id="share-link-btn" class="icon-pill-btn">📤 Share</button>
-            </div>
-            <p id="local-host-tip" class="local-host-tip hidden"></p>
-          </div>
-        </div>
-
-        <div class="lobby-roster-header">
-          <span>Choose Color &amp; Players</span>
-          <div class="roster-right">
-            <select id="online-target-select" class="target-select">
-              <option value="3">First to 3</option>
-              <option value="5" selected>First to 5</option>
-              <option value="10">First to 10</option>
-              <option value="0">Endless</option>
-            </select>
-            <span id="lobby-role-badge" class="role-badge">Host</span>
-          </div>
-        </div>
-
-        <div id="online-slots" class="slots-grid"></div>
-
-        <div class="online-lobby-footer">
-          <button type="button" id="leave-room-btn" class="ghost-btn">Leave Room</button>
-          <button type="button" id="start-online-btn" class="primary-btn">Start Online Match</button>
-          <span id="guest-waiting-msg" class="waiting-msg hidden">Waiting for host to start the match...</span>
-        </div>
-      </div>
-
-      <p id="online-status" class="inline-status" role="status"></p>
-      <p id="online-error" class="inline-error" role="alert"></p>
-    </section>
   </main>
 
   <!-- GAME ARENA VIEW -->
@@ -140,10 +55,8 @@
       <div class="topbar-left">
         <span class="brand-mini">✊✋✌️ RPS Arena</span>
         <span id="round-pill" class="round-pill">Round 1</span>
-        <span id="game-room-badge" class="room-pill hidden">Room: <strong id="game-room-code"></strong></span>
       </div>
       <div class="topbar-actions">
-        <button type="button" id="invite-ingame-btn" class="top-btn hidden">🔗 Invite Friends</button>
         <button type="button" id="sound-toggle-btn" class="top-btn">🔊 Sound On</button>
         <button type="button" id="back-lobby-btn" class="top-btn danger-outline">Exit to Lobby</button>
       </div>
@@ -182,7 +95,7 @@
       <button type="button" id="next-round-btn" class="primary-btn">Next Round →</button>
     </div>
 
-    <!-- QUICK REACTIONS & RESET -->
+    <!-- QUICK REACTIONS -->
     <footer class="game-footer">
       <div class="reactions-bar" aria-label="Quick Reactions">
         <span class="reactions-label">React:</span>
@@ -205,22 +118,6 @@
         <button type="button" id="play-again-btn" class="primary-btn">Play Again</button>
         <button type="button" id="modal-lobby-btn" class="ghost-btn">Back to Lobby</button>
       </div>
-    </div>
-  </div>
-
-  <!-- IN-GAME INVITE MODAL -->
-  <div id="invite-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="invite-modal-title">
-    <div class="modal-card">
-      <h2 id="invite-modal-title">Invite Friends Online</h2>
-      <p class="modal-sub">Share this room code or link with friends to join your match.</p>
-      <div class="invite-modal-box">
-        <div>Code: <strong id="modal-room-code"></strong></div>
-        <div class="link-row">
-          <input id="modal-invite-url" type="text" readonly />
-          <button type="button" id="modal-copy-link-btn" class="icon-pill-btn">Copy</button>
-        </div>
-      </div>
-      <button type="button" id="close-invite-modal-btn" class="primary-btn">Done</button>
     </div>
   </div>
 </body>
